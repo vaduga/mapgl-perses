@@ -370,7 +370,7 @@ function toggle(session: PersesGraphSession, label: string, visible: boolean) {
     .getLayerTree()
     .find((layer) => layer.label === label)!;
   expect(layer).toBeDefined();
-  session.controller.scene.setVisibility(layer, visible, "group", []);
+  session.controller.scene.setVisibility(layer, visible, "group");
 }
 function displayLayers(session: PersesGraphSession) {
   const layers = createGraphLayers(

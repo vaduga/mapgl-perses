@@ -192,7 +192,6 @@ export function MapglComponent({
                   layer,
                   visible,
                   style,
-                  [],
                 ),
             }}
           />

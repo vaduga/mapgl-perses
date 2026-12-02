@@ -185,7 +185,7 @@ describe("Perses shared graph tooltip", () => {
       const routed = session.controller.scene.visibility
         .getLayerTree()
         .find((layer) => layer.label === "Routed")!;
-      session.controller.scene.setVisibility(routed, false, "group", []);
+      session.controller.scene.setVisibility(routed, false, "group");
       await session.renderer.build();
       const arc = inspectGraphTooltip(scene(session), {
         object: { edgeId: "a-c" },
@@ -269,7 +269,7 @@ describe("Perses shared graph tooltip", () => {
           const routed = session.controller.scene.visibility
             .getLayerTree()
             .find((layer) => layer.label === "Routed")!;
-          session.controller.scene.setVisibility(routed, false, "group", []);
+          session.controller.scene.setVisibility(routed, false, "group");
         }
         await session.renderer.build();
         const edgePick = (id: string) => {
