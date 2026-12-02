@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "GPL-3.0-only",
+  "packageManager": "npm@12.2.0",
   "scripts": {
     "dev": "rsbuild dev",
     "build": "rsbuild build",

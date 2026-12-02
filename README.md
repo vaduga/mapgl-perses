@@ -11,12 +11,14 @@ Keep `mapgl-perses`, `mapgl` and `mapgl-spec` as sibling checkouts. The reposito
 Rsbuild follows symlinks to the real checkout files so edits in both core and adapter trigger live rebuilds. It resolves dependencies from the shell’s `node_modules` first; Vitest deduplicates core dependencies and peers plus React DOM. This keeps one shared React, MobX, deck.gl and luma.gl runtime. TypeScript and Vitest preserve symlink paths for their own resolution. The source export condition is enabled for live development, tests and optimized shell builds; selecting sources does not disable production bundling optimizations. The private checkout is named `mapgl-extensions`; the Perses boundary guard rejects imports from it and from Grafana packages.
 
 ```sh
-npm ci
+npm install --no-audit --no-fund
 npm run test
 npm run typecheck
 npm run check:boundary
 npm run build
 ```
+
+`panel-core` is a local dependency from the sibling `mapgl` checkout. Use `npm install` so npm can reconcile its lockfile metadata when that checkout advances; `npm ci` rejects a stale snapshot of the linked package.
 
 `npm run build` creates the federation bundle and layout worker in `dist/`; it does not package panel-core. No Grafana or private Pro packages are installed.
 
@@ -32,7 +34,7 @@ The OSS checkout is mounted read-only at `/workspace/mapgl`. Named volumes hold 
 
 ```sh
 docker compose stop dev
-docker compose run --rm --no-deps dev npm ci --no-audit --no-fund
+docker compose run --rm --no-deps dev npm install --no-audit --no-fund
 docker compose up -d --build
 ```
 
