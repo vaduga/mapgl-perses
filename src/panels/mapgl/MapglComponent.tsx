@@ -5,7 +5,7 @@ import { useDelayedHover } from "@vaduga/mapgl-core/render";
 import DeckGL from "@deck.gl/react";
 import { useTheme } from "@mui/material/styles";
 import { GraphTooltip } from "@vaduga/mapgl-core/components/Tooltips/GraphTooltip";
-import LayerSwitcher from "@vaduga/mapgl-core/components/Menu/LayerSwitcher";
+import LayerSwitcher from "@vaduga/mapgl-core/components/Widgets/LayerSwitcher";
 import {
   OrbitView,
   type PickingInfo,
