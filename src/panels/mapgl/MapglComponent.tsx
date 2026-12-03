@@ -3,6 +3,9 @@ import { createGroupLegend } from "@vaduga/mapgl-core/store";
 import { useRenderFrame } from "@vaduga/mapgl-core/render/react";
 import { useDelayedHover } from "@vaduga/mapgl-core/render";
 import DeckGL from "@deck.gl/react";
+import { css } from "@emotion/css";
+import { GraphFitWidget } from "@vaduga/mapgl-core/components/Widgets/GraphFitWidget";
+import { getDeckWidgetSkin } from "@vaduga/mapgl-core/components/Widgets/deck-widget-skin";
 import { useTheme } from "@mui/material/styles";
 import { GraphTooltip } from "@vaduga/mapgl-core/components/Tooltips/GraphTooltip";
 import LayerSwitcher from "@vaduga/mapgl-core/components/Widgets/LayerSwitcher";
@@ -20,8 +23,21 @@ import {
 } from "@vaduga/mapgl-perses-adapter";
 import type { MapglProps } from "./mapgl-types";
 import "./mapgl.css";
+import "@deck.gl/widgets/stylesheet.css";
 
 const views = [new OrbitView({ id: "3d-scene", controller: true })];
+const cameraWidgetClass = css(getDeckWidgetSkin(), {
+  "--button-size": "28px",
+  "--button-background": "Canvas",
+  "--button-icon-idle": "CanvasText",
+  "--button-icon-hover": "CanvasText",
+  "--button-corner-radius": "6px",
+  "--button-shadow": "none",
+  "--button-inner-stroke": "1px solid color-mix(in srgb, CanvasText 20%, transparent)",
+  zIndex: 3,
+  pointerEvents: "auto",
+  transform: "translate(-12px, 12px)",
+});
 export function MapglComponent({
   queryResults,
   spec,
@@ -33,8 +49,10 @@ export function MapglComponent({
   const [hoverInfo, setHoverInfo] = useState<PickingInfo>();
   const dark = useTheme().palette.mode === "dark";
   const [, redraw] = useState(0);
+  const cameraWidgetRef = useRef<GraphFitWidget | null>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const [viewport, setViewport] = useState<GraphViewport>(initialViewport);
+  const latestViewport = useRef(viewport);
   const fitSignature = useRef<string>();
   useEffect(() => {
     const instance = new PersesGraphSession(createLayoutClient());
@@ -93,6 +111,7 @@ export function MapglComponent({
     );
     if (next) {
       fitSignature.current = signature;
+      latestViewport.current = next;
       setViewport(next);
       session.controller.setViewport(next, "host");
     }
@@ -123,6 +142,18 @@ export function MapglComponent({
         : !state
           ? "Loading graph…"
           : undefined);
+  if (!cameraWidgetRef.current && session) {
+    cameraWidgetRef.current = new GraphFitWidget({
+      id: "graph-fit-fullscreen",
+      viewId: "3d-scene",
+      _container: "root",
+      className: cameraWidgetClass,
+      fitLabel: "Fit graph",
+      topDownRotation: -90,
+      scene: session.controller.scene,
+    });
+  }
+  const cameraWidget = cameraWidgetRef.current;
   return (
     <div
       ref={container}
@@ -133,7 +164,8 @@ export function MapglComponent({
     >
       <DeckGL
         views={views}
-        viewState={{ "3d-scene": viewport }}
+        widgets={cameraWidget ? [cameraWidget] : []}
+        initialViewState={{ "3d-scene": viewport }}
         layers={layers}
         controller={{
           dragMode: "pan",
@@ -142,10 +174,19 @@ export function MapglComponent({
           doubleClickZoom: false,
           inertia: true,
         }}
-        onViewStateChange={({ viewState }: ViewStateChangeParameters) => {
-          const next = { ...viewport, ...viewState } as GraphViewport;
-          setViewport(next);
+        onViewStateChange={(change: ViewStateChangeParameters) => {
+          cameraWidget?.onViewStateChange(change);
+          const next = {
+            ...latestViewport.current,
+            ...change.viewState,
+          } as GraphViewport;
+          latestViewport.current = next;
           session?.viewport(next);
+          const { isDragging, isPanning, inTransition } =
+            change.interactionState;
+          if (!isDragging && !isPanning && !inTransition) {
+            setViewport(next);
+          }
         }}
         onClick={(info: PickingInfo) => {
           session?.pick(info);

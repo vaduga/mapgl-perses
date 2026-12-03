@@ -76,11 +76,11 @@
   max-height: inherit;
   min-width: 100px;
 }
-
 .mapgl-perses-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+  width: fit-content;
   pointer-events: auto;
   margin-bottom: 6px;
 }
