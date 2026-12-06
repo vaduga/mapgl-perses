@@ -192,7 +192,9 @@ describe("Perses neighborhood focus through public core layers", () => {
         ),
       ).toHaveLength(1);
       session.clearSelection();
-      expect(blobs().props.animate).toBe(false);
+      expect(session.controller.stores.pointStore.getSelectedNode).toBeNull();
+      expect(session.controller.stores.pointStore.getHasFocusHighlight).toBe(false);
+      expect(blobs().props.animate).toBe(true);
     } finally {
       session.dispose();
     }
