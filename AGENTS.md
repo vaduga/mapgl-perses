@@ -1,15 +1,18 @@
-# Mapgl Perses
+# Mapgl for Perses
 
-This repository is the public Perses panel shell. Shared graph/rendering behavior belongs to `../mapgl/panel-core`; Perses-specific integration belongs in `perses-adapter`.
+Read [README.md](README.md) before making changes. This public panel renders one `JsonQuery` as one abstract graph layer with MSAGL layout.
 
-- Use npm and the Rsbuild module federation configuration.
-- Read `README.md` and the shared OpenSpec change before implementation.
-- No Grafana imports, private Pro code, compatibility shims, vendor sync, or tarball generation during development.
-- Build directly against OSS checkout sources when adding panel-core; preserve the sibling checkout layout in Docker.
-- MVP: one JsonQuery, one abstract node graph layer, fixed appearance, automatic layout, pan/zoom, labels and basic selection. No Geo mode, ReactSelectSearch or layer editor.
-- Never search for WASM sources; any future integration must use explicitly provided generated interfaces.
-- `openspec` is a symlink to `../mapgl-spec/openspec`; keep planning artifacts in that store.
+## Code ownership
 
-## Local build validation
+- Keep Perses plugin registration, React UI, settings and host theme integration in `src/panels/mapgl/`.
+- Keep JSON validation, source bindings, visual channels, tooltip data, session lifecycle and viewport policy in `perses-adapter/src/`.
+- Use the public exports of `@vaduga/mapgl-core` for topology, layout, rendering, focus, visibility and shared controls. Make shared behavior changes in `../mapgl/panel-core` and follow that checkout’s instructions.
+- When changing saved options, keep the editor, initial options, adapter types and defaults, [CUE schema](schemas/panels/mapgl/mapgl.cue), tests and README in sync. Keep runtime display choices local to each mounted panel.
+- Keep Grafana imports, private packages and compatibility shims out of this repository. Never search for WASM sources. Use only explicitly supplied generated interfaces for any future integration.
 
-- **Must restart the Perses dev container after every frontend rebuild** before browser validation. Rebuilding the federated panel entry changes its asset hash, and Perses can retain the previous federation manifest until the dev service restarts. From this repository, run `docker compose restart dev`.
+## Development and validation
+
+- Use npm and the existing Rsbuild module federation configuration. Preserve the `panel-core -> ../mapgl/panel-core` symlink, `file:./panel-core` dependency, adapter workspace and sibling checkout layout in Docker.
+- Resolve public source exports through the `development` condition. Avoid package aliases, vendor sync and tarball generation.
+- Run `npm test`, `npm run typecheck` and `npm run check:boundary` for code changes. Use `npm run build` to verify the federation bundle and worker.
+- **After every frontend rebuild, run `docker compose restart dev` before browser validation.** Perses can cache the previous federation manifest. Wait for plugin registration and provisioning before opening the demo. Startup resets the demo dashboard, so use a separate dashboard for persistent edits.
