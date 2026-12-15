@@ -203,6 +203,8 @@ export function MapglComponent({
           className="mapgl-perses-controls"
           style={{
             maxHeight: height > 0 ? `${Math.max(height - 24, 0)}px` : undefined,
+            ["--layer-switcher-max-height" as string]:
+              height > 0 ? `${Math.max(height - 80, 0)}px` : undefined,
           }}
           onPointerDown={(event) => event.stopPropagation()}
           onWheel={(event) => event.stopPropagation()}
