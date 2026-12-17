@@ -4,17 +4,50 @@ Mapgl turns one Perses `JsonQuery` into an interactive node graph. It lays out t
 
 ![Mapgl graph panel running in Perses](src/img/screenshot_0.png)
 
-## Run the demo
+## Run the demo with Docker
 
-Keep the public `mapgl` and `mapgl-perses` checkouts side by side. From the `mapgl-perses` root, run
+You need Git and Docker with Compose. Docker installs the JavaScript dependencies and runs Perses. You can skip the local npm steps below.
+
+From a directory where you keep projects, clone both repositories side by side. Skip either clone command if you already have that checkout.
 
 ```sh
+git clone https://github.com/vaduga/mapgl.git
+git clone https://github.com/vaduga/mapgl-perses.git
+cd mapgl-perses
+docker compose up -d --build
+docker compose logs -f dev
+```
+
+When the logs show `Demo:`, open the [demo dashboard](http://localhost:8090/projects/mapgl/dashboards/mapgl-demo). Press Ctrl+C to stop following the logs. The demo keeps running until you run `docker compose down`.
+
+The [JSON fixture](fixtures/graph.json) contains 10 nodes and 12 logical edges. Hover over the Worker → Metrics segment to highlight the entire Gateway → API → Queue → Worker → Metrics route.
+
+The dev service runs Perses and Rsbuild together. It registers the plugin and CUE schema, provisions the JSON datasource, and restores the [demo dashboard](provisioning/dashboard.json) on each start. Save experiments in a separate dashboard.
+
+## Updating an existing Docker setup
+
+The default stack watches local sources and mounts the core source and package manifest read-only. Named volumes hold dependencies and Perses data. **After every frontend rebuild, run `docker compose restart dev` before browser validation** to refresh the federation manifest. Wait for registration, then reload the dashboard.
+
+After dependency changes, refresh the container’s installed packages.
+
+```sh
+docker compose stop dev
+docker compose run --rm --no-deps dev npm install --no-audit --no-fund
 docker compose up -d --build
 ```
 
-Once provisioning finishes, open the [demo dashboard](http://localhost:8090/projects/mapgl/dashboards/mapgl-demo). The [JSON fixture](fixtures/graph.json) contains 10 nodes and 12 logical edges. Hover over the Worker → Metrics segment to highlight the entire Gateway → API → Queue → Worker → Metrics route.
+Use the same host to check the built bundle or return to live development.
 
-The dev service runs Perses and Rsbuild together. It registers the plugin and CUE schema, provisions the JSON datasource, and restores the [demo dashboard](provisioning/dashboard.json) on each start. Save experiments in a separate dashboard.
+```sh
+# Build and serve the optimized bundle
+MAPGL_PERSES_BUILT=true docker compose up -d --force-recreate dev
+
+# Return to live rebuilding
+docker compose up -d --force-recreate dev
+
+# Stop the stack and retain volumes
+docker compose down
+```
 
 ## Prepare a query
 
@@ -62,11 +95,11 @@ Edge labels accept strings and finite numbers. Focus reveals configured labels a
 
 The panel supports one abstract graph layer. Geographic maps, search, multiple layers and field overrides are outside the current editor.
 
-## Develop from source
+## Local development with npm (optional)
 
 The [Perses shell](src/panels/mapgl/MapglComponent.tsx) hosts the editor, canvas and controls. The local `@vaduga/mapgl-perses-adapter` workspace [binds JSON rows](perses-adapter/src/input.ts) and [owns the panel session](perses-adapter/src/session.ts), including the controller, layout worker and renderer. The shell reads frames through `useRenderFrame`. The OSS core owns topology, rendering, highlighting and shared UI.
 
-The tracked `panel-core` symlink points to `../mapgl/panel-core`. npm uses `file:./panel-core`. TypeScript, Vitest and Rsbuild resolve public source entry points through the `development` export condition. Rsbuild prefers the shell’s dependencies and Vitest deduplicates shared runtimes. This setup also builds optimized bundles directly from source.
+The `@vaduga/mapgl-core` dependency points to the sibling checkout at `../mapgl/panel-core` using `file:../mapgl/panel-core`. Keep the Perses shell’s Deck.gl dependencies on the same release as the shared core so source imports use one WebGL shader runtime. TypeScript, Vitest and Rsbuild resolve public source entry points through the `development` export condition. Rsbuild prefers the shell’s dependencies and Vitest deduplicates shared runtimes. This setup also builds optimized bundles directly from source.
 
 ```sh
 npm install --no-audit --no-fund
@@ -76,29 +109,4 @@ npm run check:boundary
 npm run build
 ```
 
-Use `npm install` to reconcile linked package metadata when the sibling checkout advances. The boundary check verifies the core link and checks for Grafana and private dependencies. The build writes the federation bundle and layout worker to `dist/`. See the [Dockerfile](docker/Dockerfile) for pinned tool versions.
-
-### Docker workflow
-
-The default stack watches local sources and mounts the OSS checkout read-only. Named volumes hold dependencies and Perses data. **After every frontend rebuild, run `docker compose restart dev` before browser validation** to refresh the federation manifest. Wait for registration, then reload the dashboard.
-
-After dependency changes, refresh the container’s installed packages.
-
-```sh
-docker compose stop dev
-docker compose run --rm --no-deps dev npm install --no-audit --no-fund
-docker compose up -d --build
-```
-
-Use the same host to check the built bundle or return to live development.
-
-```sh
-# Build and serve the optimized bundle
-MAPGL_PERSES_BUILT=true docker compose up -d --force-recreate dev
-
-# Return to live rebuilding
-docker compose up -d --force-recreate dev
-
-# Stop the stack and retain volumes
-docker compose down
-```
+Use `npm install` to reconcile package metadata from the sibling core checkout when it advances. The boundary check verifies the direct core checkout and checks for Grafana and private dependencies. The build writes the federation bundle and layout worker to `dist/`. See the [Dockerfile](docker/Dockerfile) for pinned tool versions.

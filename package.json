@@ -56,8 +56,12 @@
     "perses-adapter"
   ],
   "dependencies": {
+    "@deck.gl/core": "9.4.2",
+    "@deck.gl/layers": "9.4.2",
+    "@deck.gl/react": "9.4.2",
+    "@emotion/css": "11.13.5",
     "@vaduga/mapgl-perses-adapter": "file:./perses-adapter",
-    "@vaduga/mapgl-core": "file:./panel-core"
+    "@vaduga/mapgl-core": "file:../mapgl/panel-core"
   },
   "overrides": {
     "fast-uri": "3.1.8"

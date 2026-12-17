@@ -14,13 +14,8 @@ services:
     volumes:
       - .:/workspace/mapgl-perses
       - dev-node-modules:/workspace/mapgl-perses/node_modules
-      - ../mapgl:/workspace/mapgl:ro
-      # npm cleans linked package dependencies; keep that write isolated from the checkout.
-      - type: volume
-        source: dev-core-node-modules
-        target: /workspace/mapgl/panel-core/node_modules
-        volume:
-          nocopy: true
+      - ../mapgl/panel-core/src:/workspace/mapgl/panel-core/src:ro
+      - ../mapgl/panel-core/package.json:/workspace/mapgl/panel-core/package.json:ro
       - perses-data:/perses
     depends_on:
       - fixtures
@@ -32,4 +27,3 @@ services:
 volumes:
   dev-node-modules:
   perses-data:
-  dev-core-node-modules:

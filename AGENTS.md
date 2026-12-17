@@ -12,7 +12,7 @@ Read [README.md](README.md) before making changes. This public panel renders one
 
 ## Development and validation
 
-- Use npm and the existing Rsbuild module federation configuration. Preserve the `panel-core -> ../mapgl/panel-core` symlink, `file:./panel-core` dependency, adapter workspace and sibling checkout layout in Docker.
+- Use npm and the existing Rsbuild module federation configuration. Reference the OSS core directly as `file:../mapgl/panel-core`, and preserve the adapter workspace and sibling checkout layout in Docker.
 - Resolve public source exports through the `development` condition. Avoid package aliases, vendor sync and tarball generation.
 - Run `npm test`, `npm run typecheck` and `npm run check:boundary` for code changes. Use `npm run build` to verify the federation bundle and worker.
 - **After every frontend rebuild, run `docker compose restart dev` before browser validation.** Perses can cache the previous federation manifest. Wait for plugin registration and provisioning before opening the demo. Startup resets the demo dashboard, so use a separate dashboard for persistent edits.

@@ -18,7 +18,7 @@
     "customConditions": [
       "development"
     ],
-    "preserveSymlinks": true
+    "preserveSymlinks": false
   },
   "include": [
     "src",

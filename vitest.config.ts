@@ -3,7 +3,7 @@ import { runtimeDependencies } from "./scripts/source-resolution.mjs";
 export default defineConfig({
   resolve: {
     conditions: ["development"],
-    preserveSymlinks: true,
+    preserveSymlinks: false,
     dedupe: runtimeDependencies,
   },
   test: {

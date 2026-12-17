@@ -1,11 +1,11 @@
-import { readFileSync, realpathSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 const root = process.cwd();
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
-if (pkg.dependencies["@vaduga/mapgl-core"] !== "file:./panel-core")
+if (pkg.dependencies["@vaduga/mapgl-core"] !== "file:../mapgl/panel-core")
   throw new Error("Core must remain a local checkout dependency");
-if (realpathSync("panel-core") !== realpathSync("../mapgl/panel-core"))
-  throw new Error("Core symlink must point to the OSS checkout");
+if (!statSync("../mapgl/panel-core").isDirectory())
+  throw new Error("Core checkout must exist at ../mapgl/panel-core");
 if (
   /@grafana\/|mapgl-(?:extensions|pro|perses-pro)|file:vendor/.test(
     readFileSync("package-lock.json", "utf8"),
